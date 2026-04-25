@@ -16,7 +16,6 @@
             background: linear-gradient(135deg, #FFF5E6 0%, #FFE4C4 50%, #FFDAB9 100%);
             min-height: 100vh;
             overflow: hidden;
-            user-select: none;
         }
 
         /* 通用按钮样式 */
@@ -29,6 +28,10 @@
             cursor: pointer;
             transition: all 0.3s ease;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
         }
 
         .btn:hover {
@@ -49,11 +52,6 @@
             background: linear-gradient(135deg, #FFE4C4 0%, #FFDAB9 100%);
             color: #8B4513;
             border: 2px solid #DEB887;
-        }
-
-        .btn-success {
-            background: linear-gradient(135deg, #98FB98 0%, #90EE90 100%);
-            color: #2E8B57;
         }
 
         /* 开始菜单 */
@@ -320,14 +318,21 @@
             cursor: grabbing;
         }
 
+        .ingredient-item.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
         .ingredient-icon, .tool-icon {
             font-size: 32px;
             margin-bottom: 5px;
+            pointer-events: none;
         }
 
         .ingredient-name, .tool-name {
             font-size: 12px;
             color: #8B4513;
+            pointer-events: none;
         }
 
         /* 工具区 */
@@ -352,6 +357,10 @@
             cursor: pointer;
             transition: all 0.3s ease;
             border: 3px solid #DEB887;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
         }
 
         .tool-station:hover {
@@ -366,12 +375,14 @@
 
         .tool-station-icon {
             font-size: 24px;
+            pointer-events: none;
         }
 
         .tool-station-name {
             font-size: 10px;
             color: #8B4513;
             margin-top: 3px;
+            pointer-events: none;
         }
 
         /* 底部栏 */
@@ -490,16 +501,6 @@
             opacity: 0.7;
             transform: scale(1.1) rotate(5deg);
             z-index: 1000;
-            position: absolute;
-            pointer-events: none;
-        }
-
-        .drag-ghost {
-            position: fixed;
-            pointer-events: none;
-            z-index: 9999;
-            opacity: 0.8;
-            transform: scale(1.2);
         }
 
         /* 动画效果 */
@@ -568,6 +569,10 @@
             z-index: 2000;
             transition: transform 0.3s ease;
             box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
         }
 
         .toast.show {
@@ -589,12 +594,6 @@
             color: white;
         }
 
-        /* 装饰物品 */
-        .decoration-item {
-            position: absolute;
-            transition: all 0.3s ease;
-        }
-
         /* 工作区中的物品 */
         .workspace-item {
             width: 60px;
@@ -605,14 +604,8 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            cursor: pointer;
             transition: all 0.3s ease;
             border: 2px solid #DEB887;
-        }
-
-        .workspace-item:hover {
-            transform: scale(1.1);
-            border-color: #FF9A8B;
         }
 
         .workspace-item-icon {
@@ -671,6 +664,11 @@
         .sidebar::-webkit-scrollbar-thumb:hover {
             background: #D2691E;
         }
+
+        /* 拖拽状态指示 */
+        [draggable="true"] {
+            -webkit-user-drag: element;
+        }
     </style>
 </head>
 <body>
@@ -679,8 +677,8 @@
         <h1 class="menu-title">🍰 温馨烘焙小屋 🍪</h1>
         <p class="menu-subtitle">拖拽食材，制作美味甜点！</p>
         <div class="menu-buttons">
-            <button class="btn btn-primary" onclick="startGame()">开始游戏</button>
-            <button class="btn btn-secondary" onclick="showInstructions()">游戏说明</button>
+            <button class="btn btn-primary" id="startBtn">开始游戏</button>
+            <button class="btn btn-secondary" id="instructionBtn">游戏说明</button>
         </div>
     </div>
 
@@ -737,19 +735,19 @@
 
             <!-- 工具站 -->
             <div class="tools-area">
-                <div class="tool-station" id="mixingBowl" onclick="useTool('mix')">
+                <div class="tool-station" id="mixingBowl" data-tool="mix">
                     <div class="tool-station-icon">🥣</div>
                     <div class="tool-station-name">搅拌碗</div>
                 </div>
-                <div class="tool-station" id="mixer" onclick="useTool('mixer')">
+                <div class="tool-station" id="mixer" data-tool="mixer">
                     <div class="tool-station-icon">🍳</div>
                     <div class="tool-station-name">搅拌器</div>
                 </div>
-                <div class="tool-station" id="oven" onclick="useTool('oven')">
+                <div class="tool-station" id="oven" data-tool="oven">
                     <div class="tool-station-icon">🔥</div>
                     <div class="tool-station-name">烤箱</div>
                 </div>
-                <div class="tool-station" id="decorate" onclick="useTool('decorate')">
+                <div class="tool-station" id="decorate" data-tool="decorate">
                     <div class="tool-station-icon">✨</div>
                     <div class="tool-station-name">装饰</div>
                 </div>
@@ -778,9 +776,9 @@
                 提示：按照配方步骤添加食材，然后使用工具完成制作！
             </div>
             <div class="footer-buttons">
-                <button class="btn btn-secondary" onclick="togglePause()">⏸️ 暂停</button>
-                <button class="btn btn-secondary" onclick="resetLevel()">🔄 重新开始</button>
-                <button class="btn btn-primary" onclick="finishDessert()" id="finishBtn" style="display: none;">✅ 完成</button>
+                <button class="btn btn-secondary" id="pauseBtn">⏸️ 暂停</button>
+                <button class="btn btn-secondary" id="resetBtn">🔄 重新开始</button>
+                <button class="btn btn-primary" id="finishBtn" style="display: none;">✅ 完成</button>
             </div>
         </div>
     </div>
@@ -790,9 +788,9 @@
         <div class="pause-content">
             <h2 class="pause-title">⏸️ 游戏暂停</h2>
             <div class="menu-buttons" style="flex-direction: column; gap: 15px;">
-                <button class="btn btn-primary" onclick="togglePause()">▶️ 继续游戏</button>
-                <button class="btn btn-secondary" onclick="resetLevel()">🔄 重新开始本关</button>
-                <button class="btn btn-secondary" onclick="backToMenu()">🏠 返回主菜单</button>
+                <button class="btn btn-primary" id="resumeBtn">▶️ 继续游戏</button>
+                <button class="btn btn-secondary" id="resetLevelBtn">🔄 重新开始本关</button>
+                <button class="btn btn-secondary" id="backToMenuBtn">🏠 返回主菜单</button>
             </div>
         </div>
     </div>
@@ -818,8 +816,8 @@
                 </div>
             </div>
             <div class="menu-buttons" style="justify-content: center;">
-                <button class="btn btn-primary" onclick="nextLevel()">➡️ 下一个甜品</button>
-                <button class="btn btn-secondary" onclick="backToMenu()">🏠 主菜单</button>
+                <button class="btn btn-primary" id="nextLevelBtn">➡️ 下一个甜品</button>
+                <button class="btn btn-secondary" id="backToMenuFromScoreBtn">🏠 主菜单</button>
             </div>
         </div>
     </div>
@@ -904,7 +902,8 @@
             workspaceItems: [],
             addedIngredients: [],
             timeInterval: null,
-            levelStartTime: 0
+            levelStartTime: 0,
+            draggedItem: null
         };
 
         // ==================== DOM 元素 ====================
@@ -935,6 +934,18 @@
             detailScore: document.getElementById('detailScore')
         };
 
+        // ==================== 消息提示 ====================
+        function showToast(message, type = 'info') {
+            const toast = elements.toast;
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.classList.add('show');
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2500);
+        }
+
         // ==================== 游戏控制函数 ====================
         
         // 开始游戏
@@ -942,6 +953,17 @@
             elements.startMenu.classList.add('hidden');
             elements.gameContainer.classList.add('active');
             initLevel();
+        }
+
+        // 显示游戏说明
+        function showInstructions() {
+            alert('🎮 游戏说明：\n\n' +
+                  '1. 查看左侧的订单和制作步骤\n' +
+                  '2. 从下方食材区拖拽食材到制作区\n' +
+                  '3. 添加完当前步骤所需食材后，使用相应工具（搅拌器、烤箱等）\n' +
+                  '4. 完成所有步骤后点击"完成"按钮\n' +
+                  '5. 用时越短，分数越高！\n\n' +
+                  '💡 提示：按照配方顺序添加食材，不要遗漏或重复！');
         }
 
         // 初始化关卡
@@ -976,17 +998,6 @@
             startTimer();
 
             showToast(`开始制作 ${gameState.currentDessert.name}！`, 'info');
-        }
-
-        // 显示游戏说明
-        function showInstructions() {
-            alert('🎮 游戏说明：\n\n' +
-                  '1. 查看左侧的订单和制作步骤\n' +
-                  '2. 从下方食材区拖拽食材到制作区\n' +
-                  '3. 添加完当前步骤所需食材后，使用相应工具（搅拌器、烤箱等）\n' +
-                  '4. 完成所有步骤后点击"完成"按钮\n' +
-                  '5. 用时越短，分数越高！\n\n' +
-                  '💡 提示：按照配方顺序添加食材，不要遗漏或重复！');
         }
 
         // 暂停/继续游戏
@@ -1122,13 +1133,11 @@
             
             availableIngredients.forEach(ingredient => {
                 const div = document.createElement('div');
-                div.className = `ingredient-item ${ingredient.isNeeded ? '' : 'disabled'}`;
+                div.className = `ingredient-item ${ingredient.disabled ? 'disabled' : ''}`;
                 div.dataset.ingredientId = ingredient.id;
-                div.draggable = !ingredient.disabled;
                 
-                if (ingredient.disabled) {
-                    div.style.opacity = '0.5';
-                    div.style.cursor = 'not-allowed';
+                if (!ingredient.disabled) {
+                    div.setAttribute('draggable', 'true');
                 }
                 
                 div.innerHTML = `
@@ -1179,9 +1188,9 @@
             
             availableDecorations.forEach(decoration => {
                 const div = document.createElement('div');
-                div.className = `ingredient-item ${decoration.isNeeded ? '' : ''}`;
+                div.className = 'ingredient-item';
                 div.dataset.ingredientId = decoration.id;
-                div.draggable = true;
+                div.setAttribute('draggable', 'true');
                 
                 if (!decoration.isNeeded) {
                     div.style.opacity = '0.7';
@@ -1201,33 +1210,27 @@
         // ==================== 拖拽系统 ====================
         
         function setupDragEvents(element, item) {
-            element.addEventListener('dragstart', (e) => {
-                e.dataTransfer.setData('text/plain', JSON.stringify(item));
-                element.classList.add('dragging');
+            // 拖拽开始
+            element.addEventListener('dragstart', function(e) {
+                if (gameState.isPaused) {
+                    e.preventDefault();
+                    return;
+                }
                 
-                // 创建拖拽幻影
-                const ghost = element.cloneNode(true);
-                ghost.classList.add('drag-ghost');
-                ghost.id = 'drag-ghost';
-                document.body.appendChild(ghost);
+                gameState.draggedItem = item;
+                this.classList.add('dragging');
                 
-                const updateGhostPosition = (e) => {
-                    ghost.style.left = `${e.pageX + 10}px`;
-                    ghost.style.top = `${e.pageY + 10}px`;
-                };
-                
-                updateGhostPosition(e);
-                
-                const onDrag = (e) => updateGhostPosition(e);
-                const onDragEnd = () => {
-                    document.body.removeChild(ghost);
-                    element.classList.remove('dragging');
-                    document.removeEventListener('dragover', onDrag);
-                    document.removeEventListener('dragend', onDragEnd);
-                };
-                
-                document.addEventListener('dragover', onDrag);
-                document.addEventListener('dragend', onDragEnd);
+                // 设置拖拽数据
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = 'move';
+                    e.dataTransfer.setData('text/plain', JSON.stringify(item));
+                }
+            });
+            
+            // 拖拽结束
+            element.addEventListener('dragend', function(e) {
+                this.classList.remove('dragging');
+                gameState.draggedItem = null;
             });
         }
 
@@ -1235,24 +1238,45 @@
         function setupDropZone() {
             const workstation = elements.workstation;
             
-            workstation.addEventListener('dragover', (e) => {
+            // 拖拽经过
+            workstation.addEventListener('dragover', function(e) {
                 e.preventDefault();
-                workstation.classList.add('highlight');
-            });
-            
-            workstation.addEventListener('dragleave', (e) => {
-                workstation.classList.remove('highlight');
-            });
-            
-            workstation.addEventListener('drop', (e) => {
-                e.preventDefault();
-                workstation.classList.remove('highlight');
+                if (gameState.isPaused) return;
                 
-                try {
-                    const item = JSON.parse(e.dataTransfer.getData('text/plain'));
+                if (e.dataTransfer) {
+                    e.dataTransfer.dropEffect = 'move';
+                }
+                this.classList.add('highlight');
+            });
+            
+            // 拖拽离开
+            workstation.addEventListener('dragleave', function(e) {
+                this.classList.remove('highlight');
+            });
+            
+            // 放置
+            workstation.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.classList.remove('highlight');
+                
+                if (gameState.isPaused) return;
+                
+                let item = gameState.draggedItem;
+                
+                // 尝试从 dataTransfer 获取
+                if (!item && e.dataTransfer) {
+                    try {
+                        const data = e.dataTransfer.getData('text/plain');
+                        if (data) {
+                            item = JSON.parse(data);
+                        }
+                    } catch (err) {
+                        console.error('解析拖拽数据失败:', err);
+                    }
+                }
+                
+                if (item) {
                     handleItemDrop(item);
-                } catch (err) {
-                    console.error('解析拖拽数据失败:', err);
                 }
             });
         }
@@ -1321,6 +1345,8 @@
         // ==================== 工具使用 ====================
         
         function useTool(toolType) {
+            if (gameState.isPaused) return;
+            
             const currentStep = gameState.currentDessert.steps[gameState.currentStep];
             
             if (!currentStep) {
@@ -1395,7 +1421,7 @@
                 'decorate': 'animate-decorate'
             }[toolType] || 'animate-mix';
             
-            const toolElement = document.querySelector(`[onclick="useTool('${toolType}')"]`);
+            const toolElement = document.querySelector(`[data-tool="${toolType}"]`);
             if (toolElement) {
                 toolElement.classList.add('active');
             }
@@ -1508,31 +1534,56 @@
             initLevel();
         }
 
-        // ==================== 消息提示 ====================
-        
-        function showToast(message, type = 'info') {
-            const toast = elements.toast;
-            toast.textContent = message;
-            toast.className = `toast ${type}`;
-            toast.classList.add('show');
+        // ==================== 事件绑定 ====================
+        function bindEvents() {
+            // 开始菜单按钮
+            document.getElementById('startBtn').addEventListener('click', startGame);
+            document.getElementById('instructionBtn').addEventListener('click', showInstructions);
             
-            setTimeout(() => {
-                toast.classList.remove('show');
-            }, 2500);
+            // 游戏控制按钮
+            document.getElementById('pauseBtn').addEventListener('click', togglePause);
+            document.getElementById('resetBtn').addEventListener('click', resetLevel);
+            document.getElementById('finishBtn').addEventListener('click', finishDessert);
+            
+            // 暂停菜单按钮
+            document.getElementById('resumeBtn').addEventListener('click', togglePause);
+            document.getElementById('resetLevelBtn').addEventListener('click', resetLevel);
+            document.getElementById('backToMenuBtn').addEventListener('click', backToMenu);
+            
+            // 评分界面按钮
+            document.getElementById('nextLevelBtn').addEventListener('click', nextLevel);
+            document.getElementById('backToMenuFromScoreBtn').addEventListener('click', backToMenu);
+            
+            // 工具站点击
+            document.querySelectorAll('.tool-station').forEach(station => {
+                station.addEventListener('click', function() {
+                    const toolType = this.dataset.tool;
+                    useTool(toolType);
+                });
+            });
         }
 
         // ==================== 初始化 ====================
-        
         function init() {
+            // 绑定事件
+            bindEvents();
+            
             // 设置放置区
             setupDropZone();
             
             // 初始化显示
             updateScoreDisplay();
+            
+            console.log('烘焙游戏初始化完成！');
         }
 
         // 页面加载完成后初始化
         window.addEventListener('DOMContentLoaded', init);
+        
+        // 确保页面完全加载后也能初始化
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+            init();
+        }
     </script>
 </body>
 </html>
