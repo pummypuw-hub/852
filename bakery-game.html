@@ -15,7 +15,6 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background: linear-gradient(135deg, #FFF5E6 0%, #FFE4C4 50%, #FFDAB9 100%);
             min-height: 100vh;
-            overflow: hidden;
         }
 
         /* 通用按钮样式 */
@@ -66,7 +65,7 @@
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            z-index: 1000;
+            z-index: 10000;
         }
 
         .menu-title {
@@ -114,13 +113,14 @@
         /* 顶部栏 */
         .game-header {
             grid-area: header;
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.9);
             border-radius: 15px;
             padding: 15px 25px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 100;
         }
 
         .header-left, .header-right {
@@ -152,11 +152,12 @@
 
         /* 侧边栏 */
         .sidebar {
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.9);
             border-radius: 15px;
             padding: 20px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             overflow-y: auto;
+            z-index: 50;
         }
 
         .sidebar-left {
@@ -251,13 +252,14 @@
         /* 主游戏区域 */
         .main-game-area {
             grid-area: main;
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.9);
             border-radius: 15px;
             padding: 20px;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
             display: grid;
             grid-template-rows: auto 1fr auto;
             gap: 15px;
+            z-index: 50;
         }
 
         /* 制作区 */
@@ -268,11 +270,23 @@
             min-height: 200px;
             position: relative;
             border: 3px dashed #DEB887;
+            transition: all 0.3s ease;
         }
 
         .workstation.highlight {
             border-color: #FF6B6B;
             background: linear-gradient(135deg, #FFE4E1 0%, #FFDAB9 100%);
+            transform: scale(1.02);
+        }
+
+        .workstation.success {
+            border-color: #90EE90;
+            background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+        }
+
+        .workstation.error {
+            border-color: #FF6B6B;
+            background: linear-gradient(135deg, #FFEBEE 0%, #FFCDD2 100%);
         }
 
         .workstation-title {
@@ -299,18 +313,20 @@
         }
 
         .ingredient-item, .tool-item {
-            background: rgba(255, 255, 255, 0.7);
+            background: rgba(255, 255, 255, 0.8);
             border-radius: 10px;
             padding: 10px;
             text-align: center;
             cursor: grab;
             transition: all 0.3s ease;
             border: 2px solid transparent;
+            position: relative;
+            z-index: 10;
         }
 
         .ingredient-item:hover, .tool-item:hover {
             transform: translateY(-3px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.15);
             border-color: #FF9A8B;
         }
 
@@ -319,8 +335,14 @@
         }
 
         .ingredient-item.disabled {
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: not-allowed;
+            pointer-events: none;
+        }
+
+        .ingredient-item.dragging {
+            opacity: 0.5;
+            transform: scale(1.1);
         }
 
         .ingredient-icon, .tool-icon {
@@ -361,6 +383,8 @@
             -moz-user-select: none;
             -ms-user-select: none;
             user-select: none;
+            position: relative;
+            z-index: 10;
         }
 
         .tool-station:hover {
@@ -388,13 +412,14 @@
         /* 底部栏 */
         .game-footer {
             grid-area: footer;
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.9);
             border-radius: 15px;
             padding: 15px 25px;
             display: flex;
             justify-content: space-between;
             align-items: center;
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            z-index: 100;
         }
 
         .footer-buttons {
@@ -409,11 +434,11 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(0, 0, 0, 0.7);
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 900;
+            z-index: 5000;
         }
 
         .pause-menu.active {
@@ -441,11 +466,11 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background: rgba(0, 0, 0, 0.6);
+            background: rgba(0, 0, 0, 0.7);
             display: none;
             justify-content: center;
             align-items: center;
-            z-index: 900;
+            z-index: 5000;
         }
 
         .score-screen.active {
@@ -497,10 +522,17 @@
         }
 
         /* 拖拽效果 */
-        .dragging {
-            opacity: 0.7;
-            transform: scale(1.1) rotate(5deg);
-            z-index: 1000;
+        .drag-ghost {
+            position: fixed;
+            pointer-events: none;
+            z-index: 99999;
+            opacity: 0.9;
+            transform: scale(1.2);
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 10px;
+            padding: 10px;
+            border: 2px solid #FF9A8B;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
         }
 
         /* 动画效果 */
@@ -559,16 +591,19 @@
         /* 消息提示 */
         .toast {
             position: fixed;
-            top: 20px;
+            top: 30px;
             left: 50%;
-            transform: translateX(-50%) translateY(-100px);
+            transform: translateX(-50%) translateY(-150px);
             padding: 15px 30px;
             border-radius: 25px;
             font-size: 16px;
             font-weight: bold;
-            z-index: 2000;
-            transition: transform 0.3s ease;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 99999;
+            transition: transform 0.3s ease, opacity 0.3s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+            max-width: 80%;
+            text-align: center;
+            opacity: 0;
             -webkit-user-select: none;
             -moz-user-select: none;
             -ms-user-select: none;
@@ -577,28 +612,32 @@
 
         .toast.show {
             transform: translateX(-50%) translateY(0);
+            opacity: 1;
         }
 
         .toast.success {
             background: linear-gradient(135deg, #98FB98 0%, #90EE90 100%);
             color: #2E8B57;
+            border: 2px solid #81C784;
         }
 
         .toast.error {
             background: linear-gradient(135deg, #FF9A8B 0%, #FF6B6B 100%);
             color: white;
+            border: 2px solid #EF5350;
         }
 
         .toast.info {
             background: linear-gradient(135deg, #87CEEB 0%, #6495ED 100%);
             color: white;
+            border: 2px solid #42A5F5;
         }
 
         /* 工作区中的物品 */
         .workspace-item {
             width: 60px;
             height: 60px;
-            background: rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.9);
             border-radius: 10px;
             display: flex;
             flex-direction: column;
@@ -665,9 +704,18 @@
             background: #D2691E;
         }
 
-        /* 拖拽状态指示 */
-        [draggable="true"] {
-            -webkit-user-drag: element;
+        /* 调试信息 */
+        .debug-info {
+            position: fixed;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 99999;
+            display: none;
         }
     </style>
 </head>
@@ -825,6 +873,11 @@
     <!-- 消息提示 -->
     <div class="toast" id="toast"></div>
 
+    <!-- 调试信息 -->
+    <div class="debug-info" id="debugInfo">
+        状态: <span id="debugStatus">就绪</span>
+    </div>
+
     <script>
         // ==================== 游戏数据 ====================
         const gameData = {
@@ -903,7 +956,9 @@
             addedIngredients: [],
             timeInterval: null,
             levelStartTime: 0,
-            draggedItem: null
+            draggedItem: null,
+            dragGhost: null,
+            isDragging: false
         };
 
         // ==================== DOM 元素 ====================
@@ -931,44 +986,77 @@
             scoreText: document.getElementById('scoreText'),
             detailSteps: document.getElementById('detailSteps'),
             detailTime: document.getElementById('detailTime'),
-            detailScore: document.getElementById('detailScore')
+            detailScore: document.getElementById('detailScore'),
+            debugInfo: document.getElementById('debugInfo'),
+            debugStatus: document.getElementById('debugStatus')
         };
 
-        // ==================== 消息提示 ====================
+        // ==================== 消息提示系统 ====================
+        let toastTimeout = null;
+
         function showToast(message, type = 'info') {
+            console.log(`[Toast] ${type}: ${message}`);
+            
+            // 清除之前的超时
+            if (toastTimeout) {
+                clearTimeout(toastTimeout);
+            }
+            
             const toast = elements.toast;
             toast.textContent = message;
             toast.className = `toast ${type}`;
+            
+            // 强制重排
+            toast.offsetHeight;
+            
             toast.classList.add('show');
             
-            setTimeout(() => {
+            // 添加视觉效果到制作区
+            const workstation = elements.workstation;
+            workstation.classList.remove('success', 'error');
+            if (type === 'success') {
+                workstation.classList.add('success');
+                setTimeout(() => workstation.classList.remove('success'), 1000);
+            } else if (type === 'error') {
+                workstation.classList.add('error');
+                setTimeout(() => workstation.classList.remove('error'), 1000);
+            }
+            
+            toastTimeout = setTimeout(() => {
                 toast.classList.remove('show');
-            }, 2500);
+            }, 3000);
+        }
+
+        // ==================== 调试信息 ====================
+        function updateDebugStatus(status) {
+            if (elements.debugStatus) {
+                elements.debugStatus.textContent = status;
+            }
+            console.log(`[Debug] ${status}`);
         }
 
         // ==================== 游戏控制函数 ====================
         
-        // 开始游戏
         function startGame() {
+            updateDebugStatus('开始游戏');
             elements.startMenu.classList.add('hidden');
             elements.gameContainer.classList.add('active');
             initLevel();
         }
 
-        // 显示游戏说明
         function showInstructions() {
             alert('🎮 游戏说明：\n\n' +
                   '1. 查看左侧的订单和制作步骤\n' +
                   '2. 从下方食材区拖拽食材到制作区\n' +
-                  '3. 添加完当前步骤所需食材后，使用相应工具（搅拌器、烤箱等）\n' +
+                  '3. 添加完当前步骤所需食材后，点击相应工具（搅拌器、烤箱等）\n' +
                   '4. 完成所有步骤后点击"完成"按钮\n' +
                   '5. 用时越短，分数越高！\n\n' +
                   '💡 提示：按照配方顺序添加食材，不要遗漏或重复！');
         }
 
-        // 初始化关卡
         function initLevel() {
-            // 选择当前甜品
+            updateDebugStatus('初始化关卡');
+            
             const dessertIndex = (gameState.currentLevel - 1) % gameData.desserts.length;
             gameState.currentDessert = gameData.desserts[dessertIndex];
             gameState.currentStep = 0;
@@ -976,14 +1064,12 @@
             gameState.addedIngredients = [];
             gameState.levelStartTime = Date.now();
 
-            // 重置计时器
             if (gameState.timeInterval) {
                 clearInterval(gameState.timeInterval);
             }
             gameState.currentTime = 0;
             updateTimeDisplay();
 
-            // 更新UI
             updateOrderDisplay();
             updateRecipeSteps();
             updateIngredientsGrid();
@@ -992,7 +1078,6 @@
             updateProgressBar();
             elements.finishBtn.style.display = 'none';
 
-            // 开始计时
             gameState.isPlaying = true;
             gameState.isPaused = false;
             startTimer();
@@ -1000,28 +1085,27 @@
             showToast(`开始制作 ${gameState.currentDessert.name}！`, 'info');
         }
 
-        // 暂停/继续游戏
         function togglePause() {
             if (!gameState.isPlaying) return;
             
             gameState.isPaused = !gameState.isPaused;
             
             if (gameState.isPaused) {
+                updateDebugStatus('游戏暂停');
                 elements.pauseMenu.classList.add('active');
                 clearInterval(gameState.timeInterval);
             } else {
+                updateDebugStatus('继续游戏');
                 elements.pauseMenu.classList.remove('active');
                 startTimer();
             }
         }
 
-        // 重置当前关卡
         function resetLevel() {
             elements.pauseMenu.classList.remove('active');
             initLevel();
         }
 
-        // 返回主菜单
         function backToMenu() {
             gameState.isPlaying = false;
             gameState.isPaused = false;
@@ -1032,11 +1116,12 @@
             elements.gameContainer.classList.remove('active');
             elements.startMenu.classList.remove('hidden');
             
-            // 重置游戏状态
             gameState.currentScore = 0;
             gameState.currentLevel = 1;
             gameState.completedCount = 0;
             updateScoreDisplay();
+            
+            updateDebugStatus('返回主菜单');
         }
 
         // ==================== 计时器 ====================
@@ -1063,13 +1148,11 @@
 
         // ==================== UI 更新函数 ====================
         
-        // 更新订单显示
         function updateOrderDisplay() {
             elements.orderName.textContent = gameState.currentDessert.name;
             elements.orderImage.textContent = gameState.currentDessert.icon;
         }
 
-        // 更新配方步骤
         function updateRecipeSteps() {
             elements.recipeSteps.innerHTML = '';
             
@@ -1093,7 +1176,6 @@
                     <span>${stepText}</span>
                 `;
                 
-                // 设置状态
                 if (index < gameState.currentStep) {
                     li.classList.add('completed');
                 } else if (index === gameState.currentStep) {
@@ -1104,20 +1186,18 @@
             });
         }
 
-        // 更新进度条
         function updateProgressBar() {
             const progress = (gameState.currentStep / gameState.currentDessert.steps.length) * 100;
             elements.progressFill.style.width = `${progress}%`;
         }
 
-        // 更新食材网格
         function updateIngredientsGrid() {
+            updateDebugStatus('更新食材网格');
             elements.ingredientsGrid.innerHTML = '';
             
             const currentStep = gameState.currentDessert.steps[gameState.currentStep];
             const availableIngredients = [];
             
-            // 显示所有基础食材，但高亮当前步骤需要的
             gameData.ingredients.forEach(ingredient => {
                 const isNeeded = currentStep && currentStep.ingredients.includes(ingredient.id);
                 const isAlreadyAdded = gameState.addedIngredients.includes(ingredient.id);
@@ -1135,32 +1215,26 @@
                 const div = document.createElement('div');
                 div.className = `ingredient-item ${ingredient.disabled ? 'disabled' : ''}`;
                 div.dataset.ingredientId = ingredient.id;
-                
-                if (!ingredient.disabled) {
-                    div.setAttribute('draggable', 'true');
-                }
+                div.dataset.ingredientData = JSON.stringify(ingredient);
                 
                 div.innerHTML = `
                     <div class="ingredient-icon">${ingredient.icon}</div>
                     <div class="ingredient-name">${ingredient.name}</div>
                 `;
                 
-                // 添加拖拽事件
                 if (!ingredient.disabled) {
-                    setupDragEvents(div, ingredient);
+                    setupMouseDragEvents(div, ingredient);
                 }
                 
                 elements.ingredientsGrid.appendChild(div);
             });
         }
 
-        // 更新装饰品网格
         function updateDecorationsGrid() {
             elements.decorationsGrid.innerHTML = '';
             
             const currentStep = gameState.currentDessert.steps[gameState.currentStep];
             
-            // 只在装饰步骤显示装饰品
             if (!currentStep || currentStep.action !== 'decorate') {
                 const div = document.createElement('div');
                 div.style.gridColumn = '1 / -1';
@@ -1190,7 +1264,7 @@
                 const div = document.createElement('div');
                 div.className = 'ingredient-item';
                 div.dataset.ingredientId = decoration.id;
-                div.setAttribute('draggable', 'true');
+                div.dataset.ingredientData = JSON.stringify(decoration);
                 
                 if (!decoration.isNeeded) {
                     div.style.opacity = '0.7';
@@ -1201,88 +1275,119 @@
                     <div class="ingredient-name">${decoration.name}</div>
                 `;
                 
-                setupDragEvents(div, decoration);
+                setupMouseDragEvents(div, decoration);
                 
                 elements.decorationsGrid.appendChild(div);
             });
         }
 
-        // ==================== 拖拽系统 ====================
+        // ==================== 鼠标拖拽系统 ====================
         
-        function setupDragEvents(element, item) {
-            // 拖拽开始
-            element.addEventListener('dragstart', function(e) {
-                if (gameState.isPaused) {
-                    e.preventDefault();
-                    return;
-                }
+        function setupMouseDragEvents(element, item) {
+            element.addEventListener('mousedown', function(e) {
+                if (gameState.isPaused || !gameState.isPlaying) return;
                 
+                e.preventDefault();
+                e.stopPropagation();
+                
+                updateDebugStatus(`开始拖拽: ${item.name}`);
+                
+                gameState.isDragging = true;
                 gameState.draggedItem = item;
                 this.classList.add('dragging');
                 
-                // 设置拖拽数据
-                if (e.dataTransfer) {
-                    e.dataTransfer.effectAllowed = 'move';
-                    e.dataTransfer.setData('text/plain', JSON.stringify(item));
-                }
-            });
-            
-            // 拖拽结束
-            element.addEventListener('dragend', function(e) {
-                this.classList.remove('dragging');
-                gameState.draggedItem = null;
+                // 创建拖拽幻影
+                createDragGhost(item, e);
+                
+                // 添加全局事件监听
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
             });
         }
 
-        // 设置放置区
-        function setupDropZone() {
+        function createDragGhost(item, e) {
+            if (gameState.dragGhost) {
+                document.body.removeChild(gameState.dragGhost);
+            }
+            
+            const ghost = document.createElement('div');
+            ghost.className = 'drag-ghost';
+            ghost.innerHTML = `
+                <div class="ingredient-icon">${item.icon}</div>
+                <div class="ingredient-name">${item.name}</div>
+            `;
+            
+            document.body.appendChild(ghost);
+            gameState.dragGhost = ghost;
+            
+            updateGhostPosition(e);
+        }
+
+        function updateGhostPosition(e) {
+            if (gameState.dragGhost) {
+                gameState.dragGhost.style.left = `${e.pageX + 15}px`;
+                gameState.dragGhost.style.top = `${e.pageY + 15}px`;
+            }
+        }
+
+        function onMouseMove(e) {
+            if (!gameState.isDragging) return;
+            
+            updateGhostPosition(e);
+            
+            // 检查是否悬停在制作区上
             const workstation = elements.workstation;
+            const rect = workstation.getBoundingClientRect();
             
-            // 拖拽经过
-            workstation.addEventListener('dragover', function(e) {
-                e.preventDefault();
-                if (gameState.isPaused) return;
-                
-                if (e.dataTransfer) {
-                    e.dataTransfer.dropEffect = 'move';
-                }
-                this.classList.add('highlight');
-            });
-            
-            // 拖拽离开
-            workstation.addEventListener('dragleave', function(e) {
-                this.classList.remove('highlight');
-            });
-            
-            // 放置
-            workstation.addEventListener('drop', function(e) {
-                e.preventDefault();
-                this.classList.remove('highlight');
-                
-                if (gameState.isPaused) return;
-                
-                let item = gameState.draggedItem;
-                
-                // 尝试从 dataTransfer 获取
-                if (!item && e.dataTransfer) {
-                    try {
-                        const data = e.dataTransfer.getData('text/plain');
-                        if (data) {
-                            item = JSON.parse(data);
-                        }
-                    } catch (err) {
-                        console.error('解析拖拽数据失败:', err);
-                    }
-                }
-                
-                if (item) {
-                    handleItemDrop(item);
-                }
-            });
+            if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                workstation.classList.add('highlight');
+            } else {
+                workstation.classList.remove('highlight');
+            }
         }
 
-        // 处理物品放置
+        function onMouseUp(e) {
+            if (!gameState.isDragging) return;
+            
+            updateDebugStatus('拖拽结束');
+            
+            // 移除全局事件监听
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+            
+            // 移除拖拽类
+            const draggedElement = document.querySelector('.ingredient-item.dragging');
+            if (draggedElement) {
+                draggedElement.classList.remove('dragging');
+            }
+            
+            // 移除拖拽幻影
+            if (gameState.dragGhost) {
+                document.body.removeChild(gameState.dragGhost);
+                gameState.dragGhost = null;
+            }
+            
+            // 移除制作区高亮
+            const workstation = elements.workstation;
+            const wasHighlighted = workstation.classList.contains('highlight');
+            workstation.classList.remove('highlight');
+            
+            // 检查是否放置在制作区
+            if (wasHighlighted && gameState.draggedItem) {
+                updateDebugStatus(`放置食材: ${gameState.draggedItem.name}`);
+                handleItemDrop(gameState.draggedItem);
+            }
+            
+            gameState.isDragging = false;
+            gameState.draggedItem = null;
+        }
+
+        // ==================== 物品放置处理 ====================
+        
         function handleItemDrop(item) {
+            updateDebugStatus(`处理放置: ${item.name}`);
+            
             const currentStep = gameState.currentDessert.steps[gameState.currentStep];
             
             if (!currentStep) {
@@ -1294,7 +1399,8 @@
             const isNeeded = currentStep.ingredients.includes(item.id);
             
             if (!isNeeded) {
-                showToast(`不需要 ${item.name}，请查看配方！`, 'error');
+                updateDebugStatus(`错误: 不需要 ${item.name}`);
+                showToast(`❌ 不需要 ${item.name}，请查看配方！`, 'error');
                 elements.workspaceContent.classList.add('animate-error');
                 setTimeout(() => elements.workspaceContent.classList.remove('animate-error'), 500);
                 return;
@@ -1302,16 +1408,18 @@
             
             // 检查是否已经添加过
             if (gameState.addedIngredients.includes(item.id)) {
-                showToast(`${item.name} 已经添加过了！`, 'error');
+                updateDebugStatus(`错误: ${item.name} 已添加`);
+                showToast(`⚠️ ${item.name} 已经添加过了！`, 'error');
                 return;
             }
             
             // 添加到工作区
+            updateDebugStatus(`成功添加: ${item.name}`);
             addToWorkspace(item);
             gameState.addedIngredients.push(item.id);
             
             // 显示成功提示
-            showToast(`添加了 ${item.name}！`, 'success');
+            showToast(`✅ 添加了 ${item.name}！`, 'success');
             
             // 更新UI
             updateIngredientsGrid();
@@ -1319,7 +1427,6 @@
             checkStepCompletion();
         }
 
-        // 添加到工作区
         function addToWorkspace(item) {
             elements.stepIndicator.classList.add('hidden');
             
@@ -1335,7 +1442,6 @@
             gameState.workspaceItems.push(item);
         }
 
-        // 清空工作区
         function clearWorkspace() {
             elements.workspaceContent.innerHTML = '';
             elements.stepIndicator.classList.remove('hidden');
@@ -1347,6 +1453,8 @@
         function useTool(toolType) {
             if (gameState.isPaused) return;
             
+            updateDebugStatus(`使用工具: ${toolType}`);
+            
             const currentStep = gameState.currentDessert.steps[gameState.currentStep];
             
             if (!currentStep) {
@@ -1354,19 +1462,16 @@
                 return;
             }
             
-            // 检查当前步骤是否需要使用工具
             if (currentStep.action === 'prepare') {
-                showToast('请先添加食材！', 'info');
+                showToast('💡 请先添加食材！', 'info');
                 return;
             }
             
-            // 检查是否已经添加了所有需要的食材
             if (!checkAllIngredientsAdded()) {
-                showToast('请先添加所有需要的食材！', 'info');
+                showToast('💡 请先添加所有需要的食材！', 'info');
                 return;
             }
             
-            // 执行工具动画
             executeToolAction(toolType, currentStep);
         }
 
@@ -1381,39 +1486,34 @@
             const currentStep = gameState.currentDessert.steps[gameState.currentStep];
             if (!currentStep) return false;
             
-            // 对于准备步骤，检查是否所有食材都已添加
             if (currentStep.action === 'prepare') {
                 const allAdded = currentStep.ingredients.every(id => gameState.addedIngredients.includes(id));
                 if (allAdded) {
-                    showToast('食材已添加完成，请使用搅拌器！', 'info');
+                    showToast('💡 食材已添加完成，请使用搅拌器！', 'info');
                 }
             }
-            // 对于装饰步骤
             else if (currentStep.action === 'decorate') {
                 const allAdded = currentStep.ingredients.every(id => gameState.addedIngredients.includes(id));
                 if (allAdded) {
-                    showToast('装饰品已添加完成！', 'info');
+                    showToast('💡 装饰品已添加完成！', 'info');
                     completeCurrentStep();
                 }
             }
         }
 
         function executeToolAction(toolType, currentStep) {
-            // 检查工具是否匹配
             const toolMapping = {
                 'mixer': 'mix',
                 'oven': 'bake'
             };
             
             if (currentStep.tool && toolMapping[toolType] !== currentStep.action) {
-                showToast(`当前步骤需要使用其他工具！`, 'error');
+                showToast('❌ 当前步骤需要使用其他工具！', 'error');
                 return;
             }
             
-            // 禁用点击
             gameState.isPaused = true;
             
-            // 执行动画
             const animationClass = {
                 'mix': 'animate-mix',
                 'mixer': 'animate-mix',
@@ -1429,15 +1529,14 @@
             elements.workspaceContent.classList.add(animationClass);
             
             const actionNames = {
-                'mix': '搅拌中...',
-                'mixer': '搅拌中...',
-                'oven': '烘烤中...',
-                'decorate': '装饰中...'
+                'mix': '⏳ 搅拌中...',
+                'mixer': '⏳ 搅拌中...',
+                'oven': '⏳ 烘烤中...',
+                'decorate': '⏳ 装饰中...'
             };
             
-            showToast(actionNames[toolType] || '处理中...', 'info');
+            showToast(actionNames[toolType] || '⏳ 处理中...', 'info');
             
-            // 动画完成后
             setTimeout(() => {
                 elements.workspaceContent.classList.remove(animationClass);
                 if (toolElement) {
@@ -1446,31 +1545,27 @@
                 
                 gameState.isPaused = false;
                 
-                // 完成当前步骤
                 completeCurrentStep();
             }, 2000);
         }
 
         function completeCurrentStep() {
-            // 更新步骤状态
             gameState.currentStep++;
             gameState.addedIngredients = [];
             
-            // 更新UI
             updateRecipeSteps();
             updateProgressBar();
             updateIngredientsGrid();
             updateDecorationsGrid();
             clearWorkspace();
             
-            // 检查是否所有步骤完成
             if (gameState.currentStep >= gameState.currentDessert.steps.length) {
-                showToast('所有步骤完成！点击"完成"按钮提交。', 'success');
+                showToast('🎉 所有步骤完成！点击"完成"按钮提交。', 'success');
                 elements.finishBtn.style.display = 'inline-block';
                 elements.stepIndicator.textContent = '点击"完成"按钮提交';
                 elements.stepIndicator.classList.remove('hidden');
             } else {
-                showToast(`步骤 ${gameState.currentStep} 完成！继续下一步。`, 'success');
+                showToast(`✅ 步骤 ${gameState.currentStep} 完成！继续下一步。`, 'success');
             }
         }
 
@@ -1482,26 +1577,21 @@
                 return;
             }
             
-            // 停止游戏
             gameState.isPlaying = false;
             clearInterval(gameState.timeInterval);
             
-            // 计算分数
             const levelTime = Math.floor((Date.now() - gameState.levelStartTime) / 1000);
             const timeBonus = Math.max(0, gameState.currentDessert.timeLimit - levelTime);
-            const stepBonus = 100; // 假设所有步骤都完成
+            const stepBonus = 100;
             const levelScore = gameState.currentDessert.baseScore + timeBonus + stepBonus;
             
-            // 更新总分数
             gameState.currentScore += levelScore;
             gameState.completedCount++;
             
-            // 显示评分界面
             showScoreScreen(levelScore, levelTime);
         }
 
         function showScoreScreen(levelScore, levelTime) {
-            // 计算星级
             let stars = 1;
             const timeRatio = levelTime / gameState.currentDessert.timeLimit;
             if (timeRatio < 0.5) stars = 3;
@@ -1522,7 +1612,6 @@
             elements.detailTime.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
             elements.detailScore.textContent = `+${levelScore}`;
             
-            // 更新显示
             updateScoreDisplay();
             
             elements.scoreScreen.classList.add('active');
@@ -1536,52 +1625,93 @@
 
         // ==================== 事件绑定 ====================
         function bindEvents() {
+            updateDebugStatus('绑定事件');
+            
             // 开始菜单按钮
-            document.getElementById('startBtn').addEventListener('click', startGame);
-            document.getElementById('instructionBtn').addEventListener('click', showInstructions);
+            document.getElementById('startBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                startGame();
+            });
+            
+            document.getElementById('instructionBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                showInstructions();
+            });
             
             // 游戏控制按钮
-            document.getElementById('pauseBtn').addEventListener('click', togglePause);
-            document.getElementById('resetBtn').addEventListener('click', resetLevel);
-            document.getElementById('finishBtn').addEventListener('click', finishDessert);
+            document.getElementById('pauseBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                togglePause();
+            });
+            
+            document.getElementById('resetBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                resetLevel();
+            });
+            
+            document.getElementById('finishBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                finishDessert();
+            });
             
             // 暂停菜单按钮
-            document.getElementById('resumeBtn').addEventListener('click', togglePause);
-            document.getElementById('resetLevelBtn').addEventListener('click', resetLevel);
-            document.getElementById('backToMenuBtn').addEventListener('click', backToMenu);
+            document.getElementById('resumeBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                togglePause();
+            });
+            
+            document.getElementById('resetLevelBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                resetLevel();
+            });
+            
+            document.getElementById('backToMenuBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                backToMenu();
+            });
             
             // 评分界面按钮
-            document.getElementById('nextLevelBtn').addEventListener('click', nextLevel);
-            document.getElementById('backToMenuFromScoreBtn').addEventListener('click', backToMenu);
+            document.getElementById('nextLevelBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                nextLevel();
+            });
+            
+            document.getElementById('backToMenuFromScoreBtn').addEventListener('click', function(e) {
+                e.preventDefault();
+                backToMenu();
+            });
             
             // 工具站点击
             document.querySelectorAll('.tool-station').forEach(station => {
-                station.addEventListener('click', function() {
+                station.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
                     const toolType = this.dataset.tool;
                     useTool(toolType);
                 });
             });
+            
+            updateDebugStatus('事件绑定完成');
         }
 
         // ==================== 初始化 ====================
         function init() {
-            // 绑定事件
-            bindEvents();
+            updateDebugStatus('初始化游戏');
             
-            // 设置放置区
-            setupDropZone();
-            
-            // 初始化显示
-            updateScoreDisplay();
-            
-            console.log('烘焙游戏初始化完成！');
+            try {
+                bindEvents();
+                updateScoreDisplay();
+                updateDebugStatus('游戏初始化成功');
+            } catch (error) {
+                console.error('初始化错误:', error);
+                updateDebugStatus('初始化失败: ' + error.message);
+            }
         }
 
         // 页面加载完成后初始化
-        window.addEventListener('DOMContentLoaded', init);
-        
-        // 确保页面完全加载后也能初始化
-        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
             init();
         }
     </script>
